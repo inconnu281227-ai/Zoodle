@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-time="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ZOODLE</title>
+<style>
+:root{--yellow:#F5C542;--gold:#D99D24;--cream:#FFF5D9;--ink:#2B2110;--muted:#6E5D35;--bg:#FFF5D9;--surface:rgba(255,255,255,.8);--line:rgba(217,157,36,.28);--shadow:0 14px 34px rgba(160,110,0,.14);--r:24px;--pill:999px;--c-nat:#D99D24;--c-isl:#4E9A6A;--c-chr:#5A7FD0;--c-evt:#C0564A}
+[data-theme=dark]{--bg:#16130C;--surface:rgba(44,36,20,.82);--ink:#FFF5D9;--muted:#D6C193;--line:rgba(245,197,66,.25);--shadow:0 14px 34px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+body{margin:0;font:16px/1.6 "Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);transition:background .5s,color .5s;overflow-x:hidden;padding-bottom:96px}
+[hidden]{display:none!important}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.5;background:var(--yellow);animation:float 20s ease-in-out infinite;width:42vmax;height:42vmax;left:-12vmax;top:-10vmax}
+.blob.b2{background:#FFD9A0;animation-duration:26s;animation-delay:-6s;left:auto;right:-14vmax;top:20vh}
+.blob.b3{background:#F9E4A6;animation-duration:32s;animation-delay:-12s;left:30vw;top:60vh}
+[data-time=night] .blob,[data-theme=dark] .blob{opacity:.2}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand{font-weight:900;letter-spacing:.16em;font-size:1.1rem}
+.topnav{display:none}
+main{max-width:1120px;margin:auto;padding:24px 16px 20px}
+button,.btn{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border-radius:var(--pill);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,opacity .25s;-webkit-tap-highlight-color:transparent;text-decoration:none}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(160,110,0,.18)}
+button:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-current=page],button.on,button[aria-selected=true]{background:var(--yellow);color:#2B2110;border-color:transparent}
+button.off{opacity:.45}
+button.primary{background:linear-gradient(135deg,#FFE27A,var(--yellow) 45%,var(--gold));color:#2B2110;border-color:transparent;box-shadow:0 6px 16px rgba(217,157,36,.35)}
+button.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-120%)}
+button.primary:hover::after{transform:translateX(120%);transition:transform .8s ease}
+button.danger{color:#B3261E}
+button.icbtn{min-width:44px;padding:8px}
+button.tile{display:block;text-align:left;white-space:normal;border-radius:var(--r);padding:20px;min-height:0;width:100%}
+.ic{width:20px;height:20px;flex:none}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,197,66,.25);outline:none}
+input[type=checkbox]{width:20px;min-height:20px}
+label{display:grid;gap:4px;font-size:.92rem;font-weight:600;margin:8px 0}
+.chk{display:flex!important;align-items:center;gap:8px;margin:0!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.center{justify-content:center;text-align:center}
+.muted{color:var(--muted);font-size:.93rem}
+.err{color:#B3261E;min-height:1.4em;margin:8px 0 0;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:16px}
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.tabbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;justify-content:space-around;gap:2px;padding:6px;border-radius:28px;background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.tabbar button{flex:1;flex-direction:column;gap:2px;border:none;background:transparent;box-shadow:none;min-height:56px;font-size:.72rem;padding:4px 2px;border-radius:20px}
+.tabbar button:hover{transform:none;box-shadow:none}
+.tabbar button[aria-current=page]{background:linear-gradient(135deg,#FFE27A,var(--yellow))}
+.topnav button{background:transparent;border:none;box-shadow:none}
+.topnav button[aria-current=page]{background:var(--yellow)}
+.secbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.secbar h1{margin:0;font-size:2.1rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.05;margin:.1em 0 .3em;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:.2em 0 .5em}
+h3{font-size:1.1rem;margin:.2em 0 .4em}
+.sec{margin:28px 0 14px;font-size:1.25rem}
+.kicker{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;color:var(--gold);margin:0}
+.grad{background:linear-gradient(90deg,var(--gold),#FFE27A,var(--yellow),var(--gold));background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
+.hl{background:linear-gradient(transparent 60%,rgba(245,197,66,.5) 60%);padding:0 4px;border-radius:4px}
+@keyframes shimmer{to{background-position:300% center}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.view{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.hero{position:relative;overflow:hidden;margin-bottom:16px;padding:28px}
+.sp{position:absolute;color:var(--yellow);animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+.bunny{width:92px;height:92px;flex:none;filter:drop-shadow(0 8px 14px rgba(160,110,0,.25))}
+.bunny .ears{transform-origin:60px 58px;animation:wig 5s ease-in-out infinite}
+.bunny .blink{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes wig{0%,90%,100%{transform:rotate(0)}94%{transform:rotate(-6deg)}98%{transform:rotate(4deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.tring{position:relative;width:150px;height:150px;margin:6px auto}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.tring .trk{stroke:var(--line)}
+.tring .prg{stroke:var(--gold);transition:stroke-dashoffset 1s linear}
+.tt{position:absolute;inset:0;display:grid;place-items:center;font-size:1.8rem;font-weight:900;font-variant-numeric:tabular-nums}
+.tl{text-align:center;margin:6px 0}
+.breath{display:grid;place-items:center;height:170px}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF9E6,#FFE27A 40%,var(--gold));box-shadow:0 0 50px rgba(245,197,66,.55);transition-property:transform;transition-timing-function:ease-in-out;transform:scale(1)}
+.orb.big{transform:scale(1.4)}.orb.small{transform:scale(.72)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-size:.74rem;font-weight:800;color:var(--muted);text-align:center;text-transform:uppercase}
+.day{aspect-ratio:1;min-height:44px;border-radius:16px;background:var(--bg);flex-direction:column;padding:2px;font-size:.95rem;font-weight:700;min-width:0;gap:0}
+.day:hover{box-shadow:0 6px 14px rgba(160,110,0,.16)}
+.day.out{opacity:.35}
+.day.today{border-color:var(--gold)}
+.day.sel{background:linear-gradient(135deg,#FFE27A,var(--gold));color:#2B2110;border-color:transparent}
+.day.bday{box-shadow:inset 0 0 0 2px var(--gold)}
+.dots{display:flex;gap:3px;height:6px;margin-top:2px;align-items:center}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--c-evt)}
+.dots i.nat{background:var(--c-nat)}.dots i.isl{background:var(--c-isl)}.dots i.chr{background:var(--c-chr)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:var(--pill);color:#fff;vertical-align:middle;margin-left:4px}
+.tag.nat{background:var(--c-nat)}.tag.isl{background:var(--c-isl)}.tag.chr{background:var(--c-chr)}.tag.evt{background:var(--c-evt)}
+.dayhead{font-weight:800;margin:16px 0 2px;color:var(--gold)}
+.countdown{font-size:3.4rem;font-weight:900;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.bday-on{background:linear-gradient(160deg,var(--surface),#FFE9A8 140%)}
+[data-theme=dark] .bday-on{background:linear-gradient(160deg,var(--surface),#3A2F12)}
+.env{width:100%;text-align:left;padding:18px;border-radius:20px;background:linear-gradient(135deg,#FFE9A8,var(--yellow));color:#2B2110;display:flex;gap:14px;align-items:center}
+.env.lockd{background:var(--bg);color:var(--muted)}
+.env .eico{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.55);display:grid;place-items:center;flex:none}
+.letter{margin-top:12px;padding:18px;border-radius:18px;background:var(--bg);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.letter p{white-space:pre-wrap}
+.flap{transform-origin:top;transition:transform .6s ease}
+dialog{border:none;border-radius:var(--r);background:var(--surface);color:var(--ink);width:min(480px,92vw);box-shadow:var(--shadow);padding:22px;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(40,28,0,.35);backdrop-filter:blur(4px)}
+.toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:var(--pill);z-index:60;font-weight:700;box-shadow:var(--shadow);animation:rise .4s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center}
+.toast.gone{opacity:0;transition:opacity .6s}
+@media(min-width:761px){.toast{bottom:28px}}
+.cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:90;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+footer{text-align:center;padding:28px 16px 40px}
+.lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#FFF5D9,#FFE27A 55%,var(--gold));transition:opacity .6s,visibility .6s}
+.lock.out{opacity:0;visibility:hidden}
+.lockCard{width:min(380px,100%);text-align:center;display:grid;gap:10px;justify-items:center}
+.lockCard form{width:100%;display:grid;gap:10px}
+.lockCard .bunny{width:120px;height:120px}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.bar{flex-wrap:wrap}
+.clock{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.clock .t{font-weight:900;font-variant-numeric:tabular-nums;font-size:.98rem;white-space:nowrap}
+.clock .d{font-size:.72rem;color:var(--muted);font-weight:700;white-space:nowrap}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.env.opening{animation:openWob .9s cubic-bezier(.2,.8,.2,1)}
+.env.opened{box-shadow:0 0 0 3px rgba(245,197,66,.45),0 10px 24px rgba(160,110,0,.2)}
+@keyframes openWob{0%{transform:scale(1)}30%{transform:scale(1.05) rotate(-1.5deg)}60%{transform:scale(.98) rotate(1deg)}100%{transform:none}}
+.lwrap{margin-bottom:12px}
+.countdown{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:380px;margin:10px 0}
+.mc{aspect-ratio:1;min-height:0;padding:0;border-radius:18px;background:linear-gradient(135deg,#FFE9A8,var(--gold));border:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mc:not(.up):not(.done){background:linear-gradient(135deg,var(--gold),#B87A12)}
+.mc.up{background:var(--surface);border:2px solid var(--gold)}
+.mc.done{background:linear-gradient(135deg,#B9E4C3,#7CC79A);opacity:.85}
+.mc .ic{width:30px;height:30px;color:var(--ink)}
+.mc:hover{transform:scale(1.04)}
+.ic.big{width:28px;height:28px}
+.lite .blob{display:none}
+.lite .card,.lite header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite #fx{display:none}
+.lite .grad,.lite .brand,.lite .tkTrack,.lite .bunny *,.lite .countdown,.lite .sp{animation:none!important}
+.tkWrap{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tkTrack{display:flex;gap:32px;width:max-content;padding:8px 0;animation:tk 30s linear infinite}
+.tkItem{white-space:nowrap;font-weight:700;color:var(--ink)}
+.tkItem em{font-style:normal;color:var(--gold);margin-left:6px;font-size:.85rem}
+.lite .tkTrack{animation:none}
+@keyframes tk{to{transform:translateX(-50%)}}
+.readImg{width:100%;max-height:380px;object-fit:cover;border-radius:20px;margin:10px 0}
+.article{font-size:1.02rem;line-height:1.8}
+.article img{max-width:100%;height:auto;border-radius:14px}
+.article table{display:block;overflow-x:auto;max-width:100%}
+.article h2,.article h3{margin-top:1.4em}
+.article a{color:var(--gold)}
+.thumb{width:72px;height:72px;object-fit:cover;border-radius:14px;flex:none}
+.resItem{align-items:flex-start}
+.bdayOver{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(40,28,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.bdayBox{width:min(460px,100%);max-height:86vh;overflow:auto;text-align:center;animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+.bdayBox .gift{width:72px;height:72px;margin:0 auto 8px;border-radius:24px;background:linear-gradient(135deg,#FFE27A,var(--gold));display:grid;place-items:center;color:#2B2110;animation:wob 1.8s ease-in-out infinite}
+.bdayBox .gift .ic{width:34px;height:34px}
+.bdayBox .letter{text-align:left}
+@keyframes pop{0%{opacity:0;transform:scale(.82) translateY(24px)}100%{opacity:1;transform:none}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.bdayOv{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:18px;background:rgba(40,28,0,.5);animation:fadeIn .4s ease}
+.bdayOv[hidden]{display:none}
+.bdayCard{width:min(460px,100%);max-height:88vh;overflow:auto;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:26px 22px;animation:pop .7s cubic-bezier(.2,.8,.2,1)}
+.giftBox{width:96px;height:96px;margin:0 auto 6px;color:var(--gold);animation:bob 2.2s ease-in-out infinite}
+.giftBox svg{width:100%;height:100%}
+.bdayCard .letter{text-align:left;margin-top:14px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.orb{transition:none}.cf{display:none}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><span class="blob"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- LOCK SCREEN -->
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Enter password">
+  <div class="lockCard card">
+    <svg class="bunny" viewBox="0 0 120 120" aria-hidden="true">
+      <g class="ears"><ellipse cx="44" cy="30" rx="10" ry="26" fill="#fff" stroke="#D99D24" stroke-width="3"/><ellipse cx="76" cy="30" rx="10" ry="26" fill="#fff" stroke="#D99D24" stroke-width="3"/></g>
+      <circle cx="60" cy="72" r="34" fill="#fff" stroke="#D99D24" stroke-width="3"/>
+      <g class="blink"><circle cx="48" cy="68" r="4" fill="#2B2110"/><circle cx="72" cy="68" r="4" fill="#2B2110"/></g>
+      <ellipse cx="60" cy="80" rx="4" ry="3" fill="#F28C8C"/><circle cx="40" cy="82" r="5" fill="#FFD9A0"/><circle cx="80" cy="82" r="5" fill="#FFD9A0"/>
+    </svg>
+    <h1 class="grad" style="font-size:2.4rem;margin:0">ZOODLE</h1>
+    <p class="muted" style="margin:0">A private space. Enter your password to open it.</p>
+    <form id="lockForm">
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required aria-label="Password">
+      <label class="chk"><input type="checkbox" id="remember"> Remember this device</label>
+      <button class="primary" style="width:100%">Open ZOODLE</button>
+      <p id="lockErr" class="err" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<header>
+  <div class="bar">
+    <div class="clock" aria-label="Current date and time"><div class="t" id="clkT"></div><div class="d" id="clkD"></div></div>
+    <div class="brand grad">ZOODLE</div>
+    <nav class="topnav" id="nav" aria-label="Main"></nav>
+    <div class="row" style="margin-left:auto">
+      <button id="sndBtn" class="icbtn" aria-label="Turn sound on"></button>
+      <button id="theme" class="icbtn" aria-label="Toggle theme"></button>
+      <button id="lockBtn" class="icbtn" aria-label="Lock ZOODLE"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="view" data-view>
+    <div class="card hero" style="--i:0">
+      <svg class="sp" style="top:14px;right:22px;width:22px;height:22px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+      <svg class="sp" style="top:60px;right:70px;width:14px;height:14px;animation-delay:-1s" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+      <div class="row" style="flex-wrap:nowrap">
+        <div style="flex:1;min-width:0">
+          <p class="kicker" id="greet"></p>
+          <h1>Hello, <span class="hl">Hamida</span>.</h1>
+          <p class="muted" id="tip" style="margin:0"></p>
+          <button class="primary" id="surpriseMe" style="margin-top:14px">Surprise me</button>
+        </div>
+        <svg class="bunny" viewBox="0 0 120 120" aria-hidden="true">
+          <g class="ears"><ellipse cx="44" cy="30" rx="10" ry="26" fill="#fff" stroke="#D99D24" stroke-width="3"/><ellipse cx="76" cy="30" rx="10" ry="26" fill="#fff" stroke="#D99D24" stroke-width="3"/></g>
+          <circle cx="60" cy="72" r="34" fill="#fff" stroke="#D99D24" stroke-width="3"/>
+          <g class="blink"><circle cx="48" cy="68" r="4" fill="#2B2110"/><circle cx="72" cy="68" r="4" fill="#2B2110"/></g>
+          <ellipse cx="60" cy="80" rx="4" ry="3" fill="#F28C8C"/><circle cx="40" cy="82" r="5" fill="#FFD9A0"/><circle cx="80" cy="82" r="5" fill="#FFD9A0"/>
+        </svg>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card" id="bdayCard" style="--i:1"></div>
+      <div class="card" style="--i:2"><h2>Coming up</h2><div id="upcoming"></div></div>
+      <div class="card" style="--i:3"><h2>Recently saved</h2><div id="recentFinds"></div></div>
+    </div>
+    <div class="card ticker" style="--i:3"><p class="kicker">Upcoming in the next 90 days</p><div class="tkWrap"><div class="tkTrack" id="tkTrack"></div></div></div>
+    <h2 class="sec">Your body, gently</h2>
+    <div class="grid">
+      <div class="card" style="--i:4"><h3>Focus rhythm</h3><p class="muted">25 minutes of focus, then 5 minutes of rest. Short breaks help attention recover.</p><div id="focusT"></div></div>
+      <div class="card" style="--i:5"><h3>20-20-20 eye break</h3><p class="muted">Every 20 minutes, look at something 20 feet away for 20 seconds to ease screen strain.</p><div id="eyeT"></div></div>
+      <div class="card" style="--i:6"><h3>Breathe</h3><p class="muted">Box breathing: in for 4 seconds, hold, out for 4, hold. Slow, even breathing signals calm.</p>
+        <div class="breath"><div class="orb" id="orb"></div></div>
+        <p id="bText" class="muted center" style="margin:4px 0 12px">Press start when you are ready</p>
+        <div class="row center"><button class="primary" id="bBtn">Start</button></div>
+      </div>
+    </div>
+    <h2 class="sec">Quick places</h2>
+    <div class="grid">
+      <button class="card tile" data-route="surprises" style="--i:7"><h3>Surprises</h3><p class="muted">Letters to open, a wish jar and countdowns to the days you are waiting for.</p></button>
+      <button class="card tile" data-route="calendar" style="--i:8"><h3>Calendar</h3><p class="muted">Month, agenda, festival calendar and .ics export.</p></button>
+      <button class="card tile" data-route="discover" style="--i:9"><h3>Discover</h3><p class="muted">Today's featured article, Wikipedia search, books and On This Day.</p></button>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="calendar" class="view" data-view hidden>
+    <div class="secbar">
+      <div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div>
+      <div class="row"><button id="todayBtn">Today</button><button id="addBtn" class="primary">Add event</button></div>
+    </div>
+    <h1>Calendar</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="month" aria-selected="true">Month</button>
+      <button role="tab" data-tab="agenda" aria-selected="false">Agenda</button>
+      <button role="tab" data-tab="fest" aria-selected="false">Festivals</button>
+    </div>
+
+    <div id="pMonth">
+      <div class="row between" style="margin-bottom:12px">
+        <div class="row"><button id="prev" aria-label="Previous month">&larr;</button><h2 id="calTitle" style="margin:0;min-width:190px;text-align:center"></h2><button id="next" aria-label="Next month">&rarr;</button></div>
+        <button id="monthIcs">Save month (.ics)</button>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="cal"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+          <div class="cal" id="calGrid" style="margin-top:6px"></div>
+          <p class="muted" style="margin:12px 0 0"><span class="tag nat">National</span> <span class="tag isl">Islamic (est.)</span> <span class="tag chr">Christian</span> <span class="tag evt">Your event</span></p>
+        </div>
+        <div class="card" id="dayPanel"></div>
+      </div>
+    </div>
+
+    <div id="pAgenda" hidden>
+      <div class="card">
+        <div class="row between" style="margin-bottom:6px">
+          <h2 style="margin:0">Next 60 days</h2>
+          <input id="q" placeholder="Search your events" style="max-width:280px" aria-label="Search events">
+        </div>
+        <div id="agenda"></div>
+      </div>
+    </div>
+
+    <div id="pFest" hidden>
+      <div class="card">
+        <p class="kicker">Festival calendar</p>
+        <div class="row" id="groupChips" style="margin-bottom:10px"></div>
+        <p class="muted">National dates and Christmas and Easter are calculated. Islamic dates come from the Umm al-Qura calendar and can differ by a day from local moon sighting. Confirm important observances locally.</p>
+        <div class="row" style="margin:10px 0"><button id="yearIcs">Save this year's festivals (.ics)</button></div>
+        <div id="festList"></div>
+        <p class="muted" style="margin-top:14px">Hindu, Sikh, Jain, Buddhist, Parsi and Jewish festival dates: <a href="https://www.youtube.com/results?search_query=hindu+sikh+jain+buddhist+parsi+jewish+festival+dates" target="_blank" rel="noopener">search YouTube for them</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SURPRISES -->
+  <section id="surprises" class="view" data-view hidden>
+    <div class="secbar">
+      <div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div>
+    </div>
+    <h1>Surprises</h1>
+    <p class="muted">Little things waiting for you. Some open on a certain day.</p>
+    <div class="grid" style="margin-top:12px">
+      <div class="card" style="--i:1"><h2>Letters</h2><div id="letters"></div></div>
+      <div class="card" style="--i:2"><h2>Wish jar</h2>
+        <form id="wishForm" class="row" style="margin-bottom:10px"><input id="wishIn" placeholder="Type your wish here" aria-label="Your wish" maxlength="140"><button class="primary">Make a wish</button></form>
+        <button id="pickWish">Pick a wish</button>
+        <p id="wishPick" class="center" style="font-size:1.1rem;font-weight:700;margin:12px 0"></p>
+        <div id="wishes"></div>
+      </div>
+      <div class="card" style="--i:3"><h2>Countdowns</h2>
+        <form id="cdForm" class="row" style="margin-bottom:10px">
+          <input id="cdName" placeholder="What are you waiting for?" aria-label="Countdown name" maxlength="60" style="max-width:240px">
+          <input id="cdDate" type="date" aria-label="Countdown date" style="max-width:180px">
+          <button class="primary">Add countdown</button>
+        </form>
+        <div id="countdowns"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCOVER -->
+  <section id="discover" class="view" data-view hidden>
+    <div class="secbar">
+      <div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div>
+    </div>
+    <h1>Discover</h1>
+    <form id="wikiForm" class="row" style="margin-bottom:12px">
+      <input id="wq" placeholder="Search Wikipedia" aria-label="Search Wikipedia" style="max-width:440px">
+      <button class="primary">Search</button>
+    </form>
+    <div class="row" id="chips" style="margin-bottom:14px"></div>
+    <div class="split">
+      <div class="card"><h2>Results</h2><div id="results"><p class="muted">Search for anything, or tap a topic above.</p></div></div>
+      <div class="card"><h2>Saved finds</h2><div id="savedList"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card" style="--i:1"><h2>Featured today</h2><div id="featured" class="muted">Loading…</div></div>
+      <div class="card" style="--i:2"><h2>Most read</h2><div id="mostRead" class="muted">Loading…</div></div>
+      <div class="card" style="--i:3"><h2>Random article</h2><div id="random" class="muted">Press the button for a random article.</div><div class="row" style="margin-top:12px"><button id="randBtn" class="primary">Random</button></div></div>
+      <div class="card" style="--i:4"><h2>On this day</h2><div id="onThisDay" class="muted">Loading…</div></div>
+      <div class="card" style="--i:6"><h2>Space picture of the day</h2><div id="apod" class="muted">Loading…</div></div>
+      <div class="card" style="--i:7"><h2>Weather</h2><div id="weather" class="muted">Loading…</div></div>
+      <div class="card" style="--i:5"><h2>Book finder</h2>
+        <form id="bookForm" class="row" style="margin-bottom:8px"><input id="bq" placeholder="Title or author" aria-label="Book title or author"><button>Find</button></form>
+        <div id="books" class="muted"></div></div>
+    </div>
+    <p class="muted">Content from Wikipedia (CC BY-SA) and Open Library. Every item links to its source.</p>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn" class="view" data-view hidden>
+    <div class="secbar">
+      <div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div>
+    </div>
+    <h1>Learn</h1>
+    <p class="muted">Tap a topic to open YouTube explanation and revision videos.</p>
+    <div class="grid" id="eduCats" style="margin-top:12px"></div>
+    <div class="card" id="eduDetail" hidden></div>
+  </section>
+  <!-- MUSIC -->
+  <section id="music" class="view" data-view hidden>
+    <div class="secbar"><div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div></div>
+    <h1>Music</h1>
+    <div class="grid">
+      <div class="card" style="--i:1"><h2>Ambient calm</h2><p class="muted">Soft tones made in your browser. Nothing is downloaded.</p><button id="ambBtn" class="primary">Play ambient</button></div>
+      <div class="card" style="--i:2"><h2>Your own songs</h2><p class="muted">Pick audio files from this device. They play here only and are not uploaded anywhere.</p>
+        <input type="file" id="filePick" accept="audio/*" multiple aria-label="Choose audio files">
+        <div id="playlist" style="margin-top:10px"><p class="muted">No songs added yet.</p></div>
+        <audio id="player" controls style="width:100%;margin-top:10px"></audio>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="library" class="view" data-view hidden>
+    <div class="secbar"><div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div></div>
+    <h1>Library</h1>
+    <div class="grid">
+      <div class="card" style="--i:1"><h2>Saved articles</h2><div id="libFinds"></div></div>
+      <div class="card" style="--i:2"><h2>Watchlist</h2>
+        <form id="watchForm" class="row" style="margin-bottom:10px"><input id="watchIn" placeholder="K-drama or film title" aria-label="Title" maxlength="80"><button class="primary">Add</button></form>
+        <div id="watchList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section id="more" class="view" data-view hidden>
+    <div class="secbar"><div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div></div>
+    <h1>More</h1>
+    <div class="grid">
+      <button class="card tile" data-route="calendar" style="--i:1"><h3>Calendar and festivals</h3><p class="muted">Month, agenda, festival filters and .ics export.</p></button>
+      <button class="card tile" data-route="arcade" style="--i:2"><h3>Arcade</h3><p class="muted">A memory match game to play for a few minutes.</p></button>
+      <button class="card tile" data-route="surprises" style="--i:3"><h3>Surprises</h3><p class="muted">Letters, a wish jar and countdowns.</p></button>
+      <button class="card tile" data-route="learn" style="--i:4"><h3>Learn</h3><p class="muted">Karnataka SSLC and other learning categories.</p></button>
+      <button class="card tile" id="lockNow" style="--i:5"><h3>Lock ZOODLE</h3><p class="muted">Ask for the password again on this device.</p></button>
+    </div>
+  </section>
+
+  <!-- ARCADE -->
+  <section id="arcade" class="view" data-view hidden>
+    <div class="secbar"><div class="row"><button data-back>&larr; Back</button><button data-home>Home</button></div></div>
+    <h1>Arcade</h1>
+    <div class="card">
+      <h2>Memory match</h2>
+      <p class="muted" id="memInfo"></p>
+      <div id="memGrid" class="memgrid"></div>
+      <div class="row" style="margin-top:12px"><button id="memNew" class="primary">New game</button></div>
+    </div>
+  </section>
+  <!-- READER -->
+  <section id="reader" class="view" data-view hidden>
+    <div class="secbar"><div class="row"><button data-back>&larr; Back</button><button data-home>Home</button><button id="readSave">Save article</button></div></div>
+    <div class="card" id="readBody"></div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+
+<div class="bdayOver" id="bdayOver" hidden role="dialog" aria-modal="true" aria-labelledby="bdayTitle">
+  <div class="bdayBox card">
+    <div class="gift" aria-hidden="true">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1s6 1 6 1zM12 8c2-4 6-4 6-1s-6 1-6 1z"/></svg>
+    </div>
+    <p class="kicker">11 February</p>
+    <h2 id="bdayTitle"></h2>
+    <div class="letter" id="bdayText"></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="primary" id="bdayGo">Open my surprises</button><button id="bdayClose">Close</button></div>
+  </div>
+</div>
+<div class="bdayOv" id="bdayOv" hidden role="dialog" aria-modal="true" aria-label="Birthday letter">
+  <div class="bdayCard">
+    <div class="giftBox" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="14" y="36" width="68" height="12" rx="3" fill="#FFE27A"/><rect x="22" y="48" width="52" height="32" rx="3" fill="#FFF5D9"/><path d="M48 36v44"/><path d="M48 36c-8-14-24-14-24-4s24 4 24 4zM48 36c8-14 24-14 24-4s-24 4-24 4z"/></svg></div>
+    <p class="kicker">11 February</p>
+    <h2 id="bdayOvTitle"></h2>
+    <div class="letter" id="bdayOvBody"></div>
+    <div class="row center" style="margin-top:16px"><button class="primary" id="bdayOvOpen">Open my surprises</button><button id="bdayOvClose">Close</button></div>
+  </div>
+</div>
+<dialog id="evDlg">
+  <form id="evForm" style="display:grid;gap:4px">
+    <h2 id="evTitle" style="margin:0 0 6px">New event</h2>
+    <label>Title <input name="title" required maxlength="80"></label>
+    <label>Date <input type="date" name="date" required></label>
+    <label class="chk"><input type="checkbox" name="allDay"> All day</label>
+    <label>Time <input type="time" name="time"></label>
+    <label>Category
+      <select name="category"><option value="personal">Personal</option><option value="family">Family</option><option value="celebrations">Celebrations</option><option value="holidays">Holidays</option><option value="important">Important dates</option></select>
+    </label>
+    <label>Repeats
+      <select name="repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
+    </label>
+    <label>Notes <textarea name="notes" rows="3" maxlength="400"></textarea></label>
+    <div class="row between" style="margin-top:12px">
+      <button type="button" id="evDel" class="danger">Delete</button>
+      <div class="row"><button type="button" id="evCancel">Cancel</button><button class="primary">Save</button></div>
+    </div>
+  </form>
+</dialog>
+
+<footer class="muted">
+  <div>Made for Hamida Falak</div>
+  <div>Developed by ABDUL KHALIQ</div>
+  <details style="margin-top:10px">
+    <summary>Developer preview</summary>
+    <div class="row center" style="margin-top:8px">
+      <button data-bp="auto" id="bpAuto">Real date</button>
+      <button data-bp="locked" id="bpLocked">Preview locked</button>
+      <button data-bp="unlocked" id="bpUnlocked">Preview unlocked</button>
+    </div>
+  </details>
+</footer>
+
+<script>
+/* ================= CONFIG (edit these yourself) ================= */
+// SHA-256 of the entry password. The password itself is not stored in this file.
+const PW_HASH = '2ce5a18e8be0dfa57ee4ff5bfe4faa4ff687e210ab63b477fad996bee1409324';
+// Birthday letters. Use your own words. Each letter can have an optional date "on" (YYYY-MM-DD) to open later; leave it out to open any time.
+// The texts below are TEMPLATES written by the developer, not letters from anyone. Replace them.
+const LETTERS = [
+  { id:'l1', title:'A letter for a quiet moment', text:'[Template. Replace with your own words.]\n\nWhen the day feels long, come back to this page. It is yours, and it will keep growing with you.' },
+  { id:'l2', title:'A letter for your birthday', on:'2026-02-11', text:'[Template. Replace with your own words.]\n\nHappy birthday, Hamida. Take a moment today just for yourself.' }
+];
+
+/* ================= HELPERS ================= */
+if ((navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 2) document.documentElement.classList.add('lite');
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const daysBetween = (a, b) => Math.round((b - a) / 864e5);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.classList.add('gone'), 2800); setTimeout(() => t.remove(), 3400); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const I = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1s6 1 6 1zM12 8c2-4 6-4 6-1s-6 1-6 1z"/>',
+  moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+  dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  volume:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  mute:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  letter:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19l8-8"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 18 18z"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ================= LOCK ================= */
+const lock = $('#lock');
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+$('#lockForm').onsubmit = async e => {
+  e.preventDefault();
+  let ok = false;
+  try { ok = (await sha256($('#pw').value)) === PW_HASH; }
+  catch { $('#lockErr').textContent = 'This browser cannot check passwords. Open ZOODLE over HTTPS in a current browser.'; return; }
+  if (ok) {
+    if ($('#remember').checked) localStorage.setItem('zoodle.unlocked', '1'); else sessionStorage.setItem('zoodle.session', '1');
+    $('#lockErr').textContent = ''; lock.classList.add('out'); setTimeout(maybeBirthdayReveal, 900); toast('Welcome back, Hamida'); 
+  } else {
+    $('#lockErr').textContent = 'That password is not right. Try again.';
+    const card = lock.querySelector('.lockCard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    $('#pw').select();
+  }
+};
+$('#lockBtn').onclick = () => { localStorage.removeItem('zoodle.unlocked'); sessionStorage.removeItem('zoodle.session'); lock.classList.remove('out'); $('#pw').value = ''; $('#pw').focus(); };
+if (localStorage.getItem('zoodle.unlocked') === '1' || sessionStorage.getItem('zoodle.session') === '1') lock.classList.add('out');
+$('#lockBtn').innerHTML = ic('lock');
+
+/* ================= THEME ================= */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#theme').innerHTML = t === 'dark' ? ic('sun') : ic('moon');
+  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+}
+applyTheme(localStorage.getItem('zoodle.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('zoodle.theme', t); } catch {} applyTheme(t); };
+
+/* ================= NAV & ROUTING (with back stack) ================= */
+const NAV = [{r:'home',l:'Home',i:'home'},{r:'music',l:'Music',i:'music'},{r:'discover',l:'Discover',i:'compass'},{r:'library',l:'Library',i:'book'},{r:'learn',l:'Learn',i:'cap'},{r:'more',l:'More',i:'dots'}];
+const navHtml = NAV.map(n => `<button data-route="${n.r}">${ic(n.i)}<span>${n.l}</span></button>`).join('');
+$('#nav').innerHTML = navHtml;
+$('#tabbar').innerHTML = navHtml;
+const ROUTES = ['home','music','discover','library','more','calendar','surprises','learn','arcade','reader'];
+const stack = [];
+function route() {
+  const r = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  if (stack[stack.length-1] !== r) stack.push(r);
+  $$('[data-view]').forEach(v => v.hidden = v.id !== r);
+  $$('[data-route]').forEach(b => b.setAttribute('aria-current', b.dataset.route === r ? 'page' : 'false'));
+  const el = document.getElementById(r);
+  el.classList.remove('view'); void el.offsetWidth; el.classList.add('view');
+  window.scrollTo(0, 0);
+  if (r === 'home') renderHome();
+  if (r === 'calendar') renderCalendar();
+  if (r === 'surprises') renderSurprises();
+  if (r === 'discover') { renderSaved(); loadFeatured(); onThisDay(); loadApod(); loadWeather(); }
+  if (r === 'library') renderLib();
+  if (r === 'arcade' && !deck.length) memNew();
+}
+function go(to) { if (to) location.hash = to; }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-route],[data-home],[data-back]');
+  if (!t) return;
+  if (t.dataset.home !== undefined) return go('home');
+  if (t.dataset.back !== undefined) {
+    stack.pop();                    // drop current screen
+    const prev = stack.pop() || 'home';
+    return go(prev);
+  }
+  go(t.dataset.route);
+});
+window.addEventListener('hashchange', () => document.startViewTransition ? document.startViewTransition(route) : route());
+
+/* ================= TODAY (Asia/Kolkata calendar date) ================= */
+const todayKolkata = () => parseIso(new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()));
+let T0 = todayKolkata();
+function partOfDay() {
+  const h = Number(new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', hour12:false}).format(new Date())) % 24;
+  return h >= 5 && h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+}
+const PART = {
+  morning:['Good morning, Hamida','Morning light helps set your body clock. Start with something small.'],
+  afternoon:['Good afternoon, Hamida','A short walk or a glass of water can lift afternoon focus.'],
+  evening:['Good evening, Hamida','Dimming the lights gently helps the evening wind down.'],
+  night:['Time to wind down, Hamida','Bright screens late at night can delay sleep. Try the breathing exercise.']
+};
+
+/* ================= BIRTHDAY (whole 11 February, Asia/Kolkata) ================= */
+let bdayOverride = null;
+const isBdayDate = d => d.getMonth() === 1 && d.getDate() === 11;
+const birthdayUnlocked = () => bdayOverride ?? isBdayDate(T0);
+function daysToBirthday() {
+  let target = new Date(T0.getFullYear(), 1, 11);
+  if (T0 >= target) target = new Date(T0.getFullYear()+1, 1, 11);
+  return daysBetween(T0, target);
+}
+function confetti() {
+  for (let i = 0; i < 36; i++) {
+    const c = document.createElement('span');
+    c.className = 'cf';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = ['#F5C542','#D99D24','#FFE27A','#FFFFFF','#F28C8C'][i % 5];
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = Math.random() * 0.6 + 's';
+    document.body.append(c);
+    setTimeout(() => c.remove(), 4800);
+  }
+}
+function renderBirthday() {
+  const c = $('#bdayCard');
+  if (birthdayUnlocked()) {
+    c.className = 'card bday-on';
+    c.innerHTML = `<p class="kicker">11 February</p><h2>Happy Birthday, Hamida</h2><p>Today is your day. A letter is waiting for you in Surprises.</p>`;
+    const key = 'zoodle.confetti.' + T0.getFullYear();
+    if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); confetti(); SFX.chime(); }
+  } else {
+    c.className = 'card';
+    c.innerHTML = `<p class="kicker">Birthday countdown</p><div class="countdown">${daysToBirthday()}</div><p class="muted">days until 11 February</p>`;
+  }
+}
+
+/* ================= EVENTS ================= */
+let events = load('zoodle.events.v1', []);
+const occursOn = (e, d) => {
+  const s = parseIso(e.date);
+  if (d < s) return false;
+  switch (e.repeat) {
+    case 'daily': return true;
+    case 'weekly': return d.getDay() === s.getDay();
+    case 'monthly': return d.getDate() === s.getDate();
+    case 'yearly': return d.getMonth() === s.getMonth() && d.getDate() === s.getDate();
+    default: return iso(d) === e.date;
+  }
+};
+const timeLabel = e => (e.allDay || !e.time) ? 'All day' : e.time;
+const eventsOn = d => events.filter(e => occursOn(e, d)).sort((a,b) => timeLabel(a).localeCompare(timeLabel(b)));
+
+/* ================= FESTIVALS ================= */
+const GROUPS = {national:{n:'National', cls:'nat'}, islamic:{n:'Islamic (est.)', cls:'isl'}, christian:{n:'Christian', cls:'chr'}};
+let fGroups = new Set(['national','islamic','christian']);
+function easter(y) { // Anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y/100), c = y % 100, d = Math.floor(b/4), e = b % 4, f = Math.floor((b+8)/25),
+    g = Math.floor((b-f+1)/3), h = (19*a+b-d-g+15) % 30, i = Math.floor(c/4), k = c % 4, l = (32+2*e+2*i-h-k) % 7,
+    m = Math.floor((a+11*h+22*l)/451), month = Math.floor((h+l-7*m+114)/31), day = ((h+l-7*m+114) % 31) + 1;
+  return new Date(y, month-1, day);
+}
+const festCache = {};
+function festivalsForYear(y) {
+  if (festCache[y]) return festCache[y];
+  const out = [];
+  const add = (d, title, group, note) => out.push({id:'f'+iso(d)+title.replace(/\W/g,''), title, date:iso(d), group, note, allDay:true, system:true});
+  [[1,1,"New Year's Day",'national','Fixed date'],[1,26,'Republic Day','national','Fixed date'],[4,14,'Ambedkar Jayanti','national','Fixed date'],
+   [8,15,'Independence Day','national','Fixed date'],[10,2,'Gandhi Jayanti','national','Fixed date'],[12,25,'Christmas Day','christian','Fixed date']]
+    .forEach(([m,d,n,g,note]) => add(new Date(y,m-1,d), n, g, note));
+  const e = easter(y);
+  add(addDays(e,-2), 'Good Friday', 'christian', 'Calculated');
+  add(e, 'Easter Sunday', 'christian', 'Calculated');
+  // Islamic dates found by scanning the Umm al-Qura Hijri calendar. Estimates only.
+  const ISL = {'9-1':'First day of Ramadan','10-1':'Eid al-Fitr','12-9':'Day of Arafah','12-10':'Eid al-Adha','1-1':'Islamic New Year','1-10':'Ashura','3-12':'Milad un-Nabi'};
+  let fmt = null;
+  try { fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {month:'numeric', day:'numeric'}); } catch {}
+  if (fmt) for (let i = 0; i < 366; i++) {
+    const d = new Date(y, 0, 1+i); if (d.getFullYear() !== y) break;
+    const p = fmt.formatToParts(d);
+    const k = p.find(x => x.type === 'month').value + '-' + p.find(x => x.type === 'day').value;
+    if (ISL[k]) add(d, ISL[k], 'islamic', 'Estimated (Umm al-Qura)');
+  }
+  out.sort((a,b) => a.date.localeCompare(b.date));
+  return festCache[y] = out;
+}
+const festOn = d => festivalsForYear(d.getFullYear()).filter(f => f.date === iso(d) && fGroups.has(f.group));
+const hijri = d => { try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day:'numeric', month:'long', year:'numeric'}).format(d); } catch { return 'not shown in this browser'; } };
+
+/* ================= ICS EXPORT ================= */
+const icsText = s => String(s).replace(/\\/g,'\\\\').replace(/[,;]/g, m => '\\'+m).replace(/\n/g,'\\n');
+function exportIcs(items, name) {
+  const stamp = iso(new Date()).replace(/-/g,'') + 'T000000Z';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ZOODLE//EN'];
+  items.forEach(e => {
+    const d = e.date.replace(/-/g,'');
+    L.push('BEGIN:VEVENT', `UID:${e.id}-${d}@zoodle`, `DTSTAMP:${stamp}`);
+    L.push(timeLabel(e) === 'All day' ? `DTSTART;VALUE=DATE:${d}` : `DTSTART:${d}T${e.time.replace(':','')}00`);
+    L.push(`SUMMARY:${icsText(e.title)}`);
+    if (e.note || e.notes) L.push('DESCRIPTION:' + icsText(e.note || e.notes));
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([L.join('\r\n')], {type:'text/calendar'}));
+  a.download = name + '.ics'; a.click();
+  toast(items.length ? 'Calendar file saved' : 'Nothing to save for this period');
+}
+// Expands repeating events into single dated items for a date range.
+function itemsBetween(start, end, withFests = true) {
+  const out = [];
+  for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
+    eventsOn(d).forEach(e => out.push({id:e.id, title:e.title, date:iso(d), time:e.time, allDay:e.allDay, notes:e.notes}));
+    if (withFests) festOn(d).forEach(f => out.push(f));
+  }
+  return out;
+}
+
+/* ================= CALENDAR ================= */
+let cur = new Date(T0.getFullYear(), T0.getMonth(), 1), sel = T0, tab = 'month';
+function setTab(t) {
+  tab = t;
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+  $('#pMonth').hidden = t !== 'month';
+  $('#pAgenda').hidden = t !== 'agenda';
+  $('#pFest').hidden = t !== 'fest';
+  renderCalendar();
+}
+function renderCalendar() {
+  $('#calTitle').textContent = cur.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  const first = new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const start = addDays(first, -first.getDay());
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), ev = eventsOn(d), fs = festOn(d);
+    const cls = ['day'];
+    if (d.getMonth() !== cur.getMonth()) cls.push('out');
+    if (iso(d) === iso(T0)) cls.push('today');
+    if (iso(d) === iso(sel)) cls.push('sel');
+    if (isBdayDate(d)) cls.push('bday');
+    const dots = [...fs.map(f => `<i class="${GROUPS[f.group]?.cls || ''}"></i>`), ...ev.slice(0, 2).map(() => '<i></i>')].slice(0,3).join('');
+    cells += `<button class="${cls.join(' ')}" data-d="${iso(d)}" aria-label="${iso(d)}">${d.getDate()}<span class="dots">${dots}</span></button>`;
+  }
+  $('#calGrid').innerHTML = cells;
+  renderDayPanel();
+  renderAgenda();
+  renderFestTab();
+}
+function renderDayPanel() {
+  const ev = eventsOn(sel), fs = festOn(sel);
+  const fRows = fs.map(f => `<div class="item"><span>${esc(f.title)} <span class="tag ${GROUPS[f.group]?.cls||''}">${esc(GROUPS[f.group]?.n||f.group)}</span></span><span class="muted">${esc(f.note)}</span></div>`).join('');
+  const eRows = ev.map(e => `<div class="item"><div><strong>${esc(e.title)}</strong><div class="muted">${esc(timeLabel(e))} · ${esc(e.category||'')}${e.repeat && e.repeat!=='none' ? ' · repeats '+esc(e.repeat) : ''}</div></div><button data-edit="${esc(e.id)}">Edit</button></div>`).join('');
+  $('#dayPanel').innerHTML = `
+    <p class="kicker">Selected day</p>
+    <h2>${sel.toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'})}</h2>
+    <p class="muted">Hijri (estimated): ${esc(hijri(sel))}</p>
+    <div class="row" style="margin:12px 0"><button class="primary" data-add="${iso(sel)}">${ic('cal')} Add event</button><button data-dayics>Save day (.ics)</button></div>
+    ${fRows || ''}${eRows || (fs.length ? '' : '<p class="muted">Nothing planned. A quiet day is a good day.</p>')}`;
+}
+function renderAgenda() {
+  if (tab !== 'agenda') return;
+  const q = $('#q').value.trim().toLowerCase();
+  let html = '';
+  if (q) {
+    html = events.filter(e => (e.title + ' ' + (e.notes||'')).toLowerCase().includes(q)).sort((a,b) => a.date.localeCompare(b.date))
+      .map(e => `<div class="item"><div><strong>${esc(e.title)}</strong><div class="muted">${esc(e.date)} · ${esc(timeLabel(e))}</div></div><button data-edit="${esc(e.id)}">Edit</button></div>`).join('')
+      || '<p class="muted">No matching events.</p>';
+  } else {
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(T0, i), ev = eventsOn(d), fs = festOn(d);
+      if (!ev.length && !fs.length) continue;
+      html += `<div class="dayhead">${d.toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'})}</div>`
+        + fs.map(f => `<div class="item"><span>${esc(f.title)}</span><span class="tag ${GROUPS[f.group]?.cls||''}">${esc(GROUPS[f.group]?.n||'')}</span></div>`).join('')
+        + ev.map(e => `<div class="item"><div><strong>${esc(e.title)}</strong><div class="muted">${esc(timeLabel(e))}</div></div><button data-edit="${esc(e.id)}">Edit</button></div>`).join('');
+    }
+    if (!html) html = '<p class="muted">Nothing in the next 60 days.</p>';
+  }
+  $('#agenda').innerHTML = html;
+}
+function renderFestTab() {
+  if (tab !== 'fest') return;
+  $('#groupChips').innerHTML = Object.entries(GROUPS).map(([k,g]) => `<button data-group="${k}" class="${fGroups.has(k)?'on':'off'}" aria-pressed="${fGroups.has(k)}"><span class="tag ${g.cls}" style="margin:0">&nbsp;</span>${g.n}</button>`).join('');
+  const list = festivalsForYear(cur.getFullYear()).filter(f => fGroups.has(f.group));
+  let html = '', lastMonth = '';
+  list.forEach(f => {
+    const m = parseIso(f.date).toLocaleDateString(undefined, {month:'long', year:'numeric'});
+    if (m !== lastMonth) { html += `<div class="dayhead">${m}</div>`; lastMonth = m; }
+    html += `<div class="item"><div><strong>${esc(f.title)}</strong><div class="muted">${esc(parseIso(f.date).toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'}))} · ${esc(f.note)}</div></div><span class="tag ${GROUPS[f.group]?.cls||''}">${esc(GROUPS[f.group]?.n||'')}</span></div>`;
+  });
+  $('#festList').innerHTML = html || '<p class="muted">No festivals selected for this year.</p>';
+}
+$('#q').addEventListener('input', renderAgenda);
+
+const dlg = $('#evDlg'), form = $('#evForm'), f = form.elements;
+function openEvent(e, dateStr) {
+  form.reset();
+  form.dataset.id = e ? e.id : '';
+  $('#evTitle').textContent = e ? 'Edit event' : 'New event';
+  f.title.value = e?.title || '';
+  f.date.value = e?.date || dateStr || iso(sel);
+  f.allDay.checked = e ? (e.allDay || !e.time) : false;
+  f.time.value = e?.time || '';
+  f.category.value = e?.category || 'personal';
+  f.repeat.value = e?.repeat || 'none';
+  f.notes.value = e?.notes || '';
+  $('#evDel').hidden = !e;
+  dlg.showModal();
+}
+form.onsubmit = ev => {
+  ev.preventDefault();
+  const data = { title: f.title.value.trim(), date: f.date.value, allDay: f.allDay.checked, time: f.allDay.checked ? '' : f.time.value, category: f.category.value, repeat: f.repeat.value, notes: f.notes.value.trim() };
+  if (!data.title || !data.date) return;
+  if (form.dataset.id) events = events.map(x => x.id === form.dataset.id ? {...x, ...data} : x);
+  else { events.push({id: uid(), ...data}); toast('Event saved'); }
+  save('zoodle.events.v1', events);
+  sel = parseIso(data.date); cur = new Date(sel.getFullYear(), sel.getMonth(), 1);
+  dlg.close(); renderCalendar(); renderHome();
+};
+$('#evCancel').onclick = () => dlg.close();
+$('#evDel').onclick = () => {
+  if (!form.dataset.id || !confirm('Delete this event?')) return;
+  events = events.filter(x => x.id !== form.dataset.id);
+  save('zoodle.events.v1', events); dlg.close(); renderCalendar(); renderHome(); toast('Event deleted');
+};
+
+$('#calendar').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tab) return setTab(t.dataset.tab);
+  if (t.dataset.d) { sel = parseIso(t.dataset.d); cur = new Date(sel.getFullYear(), sel.getMonth(), 1); }
+  else if (t.id === 'prev') cur = new Date(cur.getFullYear(), cur.getMonth()-1, 1);
+  else if (t.id === 'next') cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+  else if (t.id === 'todayBtn') { sel = T0; cur = new Date(T0.getFullYear(), T0.getMonth(), 1); }
+  else if (t.id === 'addBtn') return openEvent(null);
+  else if (t.dataset.add) return openEvent(null, t.dataset.add);
+  else if (t.dataset.edit) return openEvent(events.find(x => x.id === t.dataset.edit));
+  else if (t.dataset.dayics !== undefined) return exportIcs(itemsBetween(sel, sel), 'zoodle-' + iso(sel));
+  else if (t.id === 'monthIcs') { const s = new Date(cur.getFullYear(), cur.getMonth(), 1), en = new Date(cur.getFullYear(), cur.getMonth()+1, 0); return exportIcs(itemsBetween(s, en), 'zoodle-' + iso(s).slice(0,7)); }
+  else if (t.id === 'yearIcs') { const y = cur.getFullYear(); return exportIcs(festivalsForYear(y).filter(f => fGroups.has(f.group)), 'zoodle-festivals-' + y); }
+  else if (t.dataset.group) { fGroups.has(t.dataset.group) ? fGroups.delete(t.dataset.group) : fGroups.add(t.dataset.group); }
+  else return;
+  renderCalendar();
+});
+
+/* ================= SURPRISES ================= */
+const LKEY = 'zoodle.letters.opened';
+let justOpened = null;
+function renderLetters() {
+  const opened = load(LKEY, []);
+  $('#letters').innerHTML = LETTERS.map(l => {
+    const unlocked = !l.on || birthdayOverride === true || (birthdayOverride === null && iso(T0) >= l.on);
+    const isOpen = opened.includes(l.id) && unlocked;
+    const status = !unlocked
+      ? 'Opens ' + esc(parseIso(l.on).toLocaleDateString(undefined, {day:'numeric', month:'long', year:'numeric'}))
+      : isOpen ? 'Opened' : 'Tap to open';
+    const cls = ['env', unlocked ? '' : 'lockd', isOpen ? 'opened' : '', justOpened === l.id ? 'opening' : ''].join(' ');
+    return `<div class="lwrap">
+      <button class="${cls}" data-letter="${l.id}" ${unlocked ? '' : 'disabled'} aria-expanded="${isOpen}">
+        <span class="eico">${ic(unlocked ? 'letter' : 'lock')}</span>
+        <span><strong>${esc(l.title)}</strong><br><span class="muted" style="color:inherit;opacity:.8">${status}</span></span>
+      </button>
+      ${isOpen ? `<div class="letter"><p>${esc(l.text)}</p></div>` : ''}
+    </div>`;
+  }).join('');
+  justOpened = null;
+}
+$('#letters').addEventListener('click', e => {
+  const t = e.target.closest('[data-letter]'); if (!t) return;
+  const opened = load(LKEY, []);
+  if (!opened.includes(t.dataset.letter)) { opened.push(t.dataset.letter); save(LKEY, opened); confetti(); justOpened = t.dataset.letter; SFX.celebrate(); }
+  renderLetters();
+});
+
+let wishes = load('zoodle.wishes.v1', []);
+function renderWishes() {
+  $('#wishes').innerHTML = wishes.map((w, i) => `<div class="item"><span>${esc(w.t)}</span><button data-wish="${i}" aria-label="Remove wish">Remove</button></div>`).join('') || '<p class="muted">Write a wish and drop it in the jar.</p>';
+}
+$('#wishForm').onsubmit = e => { e.preventDefault(); const v = $('#wishIn').value.trim(); if (!v) return; wishes.push({t:v}); save('zoodle.wishes.v1', wishes); $('#wishIn').value = ''; renderWishes(); toast('Wish added to the jar'); };
+$('#wishes').addEventListener('click', e => { const t = e.target.closest('[data-wish]'); if (!t) return; wishes.splice(+t.dataset.wish, 1); save('zoodle.wishes.v1', wishes); renderWishes(); });
+$('#pickWish').onclick = () => {
+  if (!wishes.length) { $('#wishPick').textContent = 'The jar is empty. Add a wish first.'; return; }
+  const p = $('#wishPick'); let n = 0;
+  const spin = setInterval(() => { p.textContent = wishes[Math.floor(Math.random()*wishes.length)].t; if (++n > 10) { clearInterval(spin); p.textContent = wishes[Math.floor(Math.random()*wishes.length)].t; } }, 90);
+};
+
+let countdowns = load('zoodle.countdowns.v1', []);
+function renderCountdowns() {
+  $('#countdowns').innerHTML = countdowns.map((c, i) => {
+    const n = daysBetween(T0, parseIso(c.d));
+    const label = n > 0 ? `${n} day${n===1?'':'s'} to go` : n === 0 ? 'Today!' : `${-n} day${n===-1?'':'s'} ago`;
+    return `<div class="item"><div><strong>${esc(c.n)}</strong><div class="muted">${esc(parseIso(c.d).toLocaleDateString(undefined,{day:'numeric', month:'short', year:'numeric'}))}</div></div><div class="row"><span class="countdown" style="font-size:1.4rem">${esc(label)}</span><button data-cd="${i}" aria-label="Remove countdown">Remove</button></div></div>`;
+  }).join('') || '<p class="muted">Add a date you are looking forward to.</p>';
+}
+$('#cdForm').onsubmit = e => { e.preventDefault(); const n = $('#cdName').value.trim(), d = $('#cdDate').value; if (!n || !d) return; countdowns.push({n, d}); save('zoodle.countdowns.v1', countdowns); $('#cdName').value = ''; $('#cdDate').value = ''; renderCountdowns(); };
+$('#countdowns').addEventListener('click', e => { const t = e.target.closest('[data-cd]'); if (!t) return; countdowns.splice(+t.dataset.cd, 1); save('zoodle.countdowns.v1', countdowns); renderCountdowns(); });
+function renderSurprises() { renderLetters(); renderWishes(); renderCountdowns(); }
+
+/* ================= WELLBEING ================= */
+const C = 2 * Math.PI * 52;
+function makeTimer(root, phases) {
+  let p = 0, left = phases[0].s, timer = null;
+  root.innerHTML = `<div class="tring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" cx="60" cy="60" r="52" stroke-dasharray="${C}"/></svg><div class="tt"></div></div>
+    <p class="tl muted"></p><div class="row center"><button class="primary tb">Start</button><button class="tr">Reset</button></div>`;
+  const $t = root.querySelector('.tt'), $l = root.querySelector('.tl'), $p = root.querySelector('.prg'), $b = root.querySelector('.tb');
+  const draw = () => { $t.textContent = `${pad(Math.floor(left/60))}:${pad(left%60)}`; $l.textContent = phases[p].l; $p.style.strokeDashoffset = C * (1 - left / phases[p].s); };
+  const tick = () => { if (--left <= 0) { p = (p+1) % phases.length; left = phases[p].s; toast(phases[p].msg); } draw(); };
+  $b.onclick = () => { if (timer) { clearInterval(timer); timer = null; $b.textContent = 'Start'; } else { timer = setInterval(tick, 1000); $b.textContent = 'Pause'; } };
+  root.querySelector('.tr').onclick = () => { clearInterval(timer); timer = null; $b.textContent = 'Start'; p = 0; left = phases[0].s; draw(); };
+  draw();
+}
+makeTimer($('#focusT'), [{l:'Focus', s:1500, msg:'Break time. Stand up and stretch.'}, {l:'Rest', s:300, msg:'Back to focus.'}]);
+makeTimer($('#eyeT'), [{l:'Screen time', s:1200, msg:'Look 20 feet away for 20 seconds.'}, {l:'Look far away', s:20, msg:'Back to your screen. Blink slowly.'}]);
+const BREATH = [['Breathe in',4,'big'],['Hold',4,'big'],['Breathe out',4,'small'],['Hold',4,'small']];
+let bTimer = null, bStep = 0;
+const orb = $('#orb');
+function breathTick() { const [l, s, c] = BREATH[bStep]; orb.style.transitionDuration = s + 's'; orb.className = 'orb ' + c; $('#bText').textContent = l; bStep = (bStep + 1) % 4; }
+$('#bBtn').onclick = () => {
+  if (bTimer) { clearInterval(bTimer); bTimer = null; bStep = 0; orb.className = 'orb'; $('#bText').textContent = 'Paused. Press start when ready.'; $('#bBtn').textContent = 'Start'; }
+  else { breathTick(); bTimer = setInterval(breathTick, 4000); $('#bBtn').textContent = 'Stop'; }
+};
+
+/* ================= DISCOVER ================= */
+let results = [];
+const FINDS = () => load('zoodle.finds.v1', []);
+function saveFind(title, url) {
+  if (!/^https:\/\/en\.wikipedia\.org\//.test(url)) return;
+  const list = FINDS();
+  if (list.some(x => x.url === url)) return toast('Already saved');
+  list.push({title, url}); save('zoodle.finds.v1', list); renderSaved(); renderHome(); toast('Saved to your finds');
+}
+function renderSaved() {
+  const list = FINDS().slice().reverse();
+  $('#savedList').innerHTML = list.map((x,i) => `<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><button data-remove="${list.length-1-i}">Remove</button></div>`).join('') || '<p class="muted">Nothing saved yet. Save an article you love.</p>';
+}
+async function doSearch(q) {
+  if (!q) return;
+  const r = $('#results'); r.innerHTML = '<p class="muted">Searching…</p>';
+  try {
+    const sj = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=300&exintro=1&explaintext=1&exchars=170&format=json&origin=*`)).json();
+    const pages = Object.values(sj.query?.pages || {}).sort((a, b) => a.index - b.index);
+    const titles = pages.map(p => p.title), descs = pages.map(p => p.extract || ''), urls = pages.map(p => 'https://en.wikipedia.org/wiki/' + p.title.replace(/ /g, '_')), thumbs = pages.map(p => p.thumbnail?.source || '');
+    results = titles.map((t,i) => ({title:t, desc:descs[i], url:urls[i], thumb:thumbs[i]}));
+    r.innerHTML = results.map((x,i) => `<div class="item resItem">${x.thumb ? `<img class="thumb" src="${esc(x.thumb)}" alt="" loading="lazy">` : ''}<div style="flex:1;min-width:0"><a href="#" data-read="${esc(x.title)}"><strong>${esc(x.title)}</strong></a><div class="muted">${esc(x.desc)}</div><div class="row" style="margin-top:8px"><button class="primary" data-read="${esc(x.title)}">Read full article</button></div></div><button data-save="${i}">Save</button></div>`).join('') || '<p class="muted">No articles found. Try another word.</p>';
+  } catch { r.innerHTML = '<p class="muted">Could not reach Wikipedia. Check your connection and try again.</p>'; }
+}
+async function wikiFeed(d) {
+  const r = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`);
+  if (!r.ok) throw new Error('feed'); return r.json();
+}
+async function loadFeatured() {
+  try {
+    let j; try { j = await wikiFeed(T0); if (!j.tfa) throw 0; } catch { j = await wikiFeed(addDays(T0, -1)); }
+    const a = j.tfa, url = a.content_urls.desktop.page;
+    $('#featured').innerHTML = `${a.thumbnail ? `<img src="${esc(a.thumbnail.source)}" alt="" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:8px">` : ''}<h3>${esc(a.title)}</h3><p>${esc(a.extract)}</p><button class="primary" data-read="${esc(a.title)}">Read full article</button><div class="row"><a href="${esc(url)}" target="_blank" rel="noopener">Read on Wikipedia</a><button data-save-title="${esc(a.title)}" data-save-url="${esc(url)}">Save</button></div>`;
+    $('#mostRead').innerHTML = (j.mostread?.articles ?? []).slice(0,6).map(x => `<div class="item"><a href="${esc(x.content_urls.desktop.page)}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="muted">${Number(x.views).toLocaleString()} views</span></div>`).join('');
+  } catch { $('#featured').textContent = 'Could not load today\'s featured article.'; $('#mostRead').textContent = 'Could not load the most-read list.'; }
+}
+async function randomArticle() {
+  const el = $('#random'); el.textContent = 'Finding something interesting…';
+  try {
+    const j = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary')).json();
+    const url = j.content_urls?.desktop?.page || '';
+    el.innerHTML = `${j.thumbnail ? `<img src="${esc(j.thumbnail.source)}" alt="" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:8px">` : ''}<h3>${esc(j.title)}</h3><p>${esc(j.extract || '')}</p><button class="primary" data-read="${esc(j.title)}">Read full article</button><div class="row"><a href="${esc(url)}" target="_blank" rel="noopener">Read on Wikipedia</a><button data-save-title="${esc(j.title)}" data-save-url="${esc(url)}">Save</button></div>`;
+  } catch { el.textContent = 'Could not load a random article. Check your connection.'; }
+}
+async function onThisDay() {
+  const el = $('#onThisDay');
+  try {
+    const j = await (await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${pad(T0.getMonth()+1)}/${pad(T0.getDate())}`)).json();
+    el.innerHTML = (j.events || []).slice(0,8).map(ev => { const url = ev.pages?.[0]?.content_urls?.desktop?.page || ''; return `<div class="item"><div><strong>${esc(ev.year)}</strong> · ${esc(ev.text)}</div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Source</a>` : ''}</div>`; }).join('') || '<p class="muted">Nothing listed for today.</p>';
+  } catch { el.textContent = 'Could not load On This Day. Check your connection.'; }
+}
+$('#chips').innerHTML = ['Countries','Science','Art','Films','Animals','Cuisine','Astronomy','Literature'].map(t => `<button data-topic="${t}">${t}</button>`).join('');
+$('#wikiForm').onsubmit = e => { e.preventDefault(); doSearch($('#wq').value.trim()); };
+$('#bookForm').onsubmit = async e => {
+  e.preventDefault(); const q = $('#bq').value.trim(); if (!q) return;
+  const o = $('#books'); o.textContent = 'Searching…';
+  try {
+    const j = await (await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6&fields=title,author_name,first_publish_year,key`)).json();
+    o.innerHTML = j.docs.map(b => `<div class="item"><div><a href="https://openlibrary.org${esc(b.key)}" target="_blank" rel="noopener">${esc(b.title)}</a><div class="muted">${esc((b.author_name||[]).slice(0,2).join(', '))}${b.first_publish_year ? ' · ' + b.first_publish_year : ''}</div></div></div>`).join('') || 'No books found.';
+  } catch { o.textContent = 'Could not reach Open Library.'; }
+};
+$('#randBtn').onclick = randomArticle;
+$('#discover').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.topic) { $('#wq').value = t.dataset.topic; doSearch(t.dataset.topic); }
+  else if (t.dataset.save !== undefined) { const x = results[+t.dataset.save]; saveFind(x.title, x.url); }
+  else if (t.dataset.saveUrl) saveFind(t.dataset.saveTitle, t.dataset.saveUrl);
+  else if (t.dataset.remove !== undefined) { const list = FINDS(); list.splice(+t.dataset.remove, 1); save('zoodle.finds.v1', list); renderSaved(); renderHome(); }
+});
+
+/* ================= LEARN ================= */
+const EDU = [
+  ['Karnataka SSLC','Karnataka State Board Class 10, English medium.'],['School Studies','Core school subjects by class.'],
+  ['Languages','English, Kannada and Hindi learning.'],['Mathematics','Arithmetic to trigonometry.'],['Science','Physics, chemistry and biology.'],
+  ['Social Studies','History, geography, civics and economics.'],['Competitive Exams','Aptitude, reasoning and general awareness.'],
+  ['Practical Knowledge','Financial, digital and internet literacy.'],['Study Skills','Note-taking, revision and time management.'],['General Knowledge','Geography, world history and current affairs.']
+];
+$('#eduCats').innerHTML = EDU.map(([t,d],i) => `<button class="card tile" data-edu="${i}" style="--i:${i}"><h3>${esc(t)}</h3><span class="muted">${esc(d)}</span></button>`).join('');
+const SSLC = ['English (First Language)','Kannada','Hindi','Mathematics','Science','Social Science'];
+/* ================= KARNATAKA SSLC (chapters from the 2026–27 list) ================= */
+const SSLC_YEAR = '2026–27';
+const SYLLABUS = [
+  {id:'eng', name:'English — First Language', code:'14E', note:'Prescribed lessons. Preliminary list; check against the official textbook.', parts:[
+    {name:'Part 1: Prose and Poetry', items:["A Wrong Man in Workers' Paradise","To a Pair of Sarus Cranes","The Elixir of Life","Abraham Lincoln's Letter","The Gift of the Magi","Vachana","Louis Pasteur, Conqueror of Disease","Lochinvar","What is Moral Action?","A Poison Tree"]},
+    {name:'Part 2: Prose and Poetry', items:["The Eyes are not Here","Sonnet 73","The Girl who was Anne Frank","The Stolen Boat","A Village Cricket Match","Mending Wall","Consumerist Culture","Buttoo","The Pie and the Tart","C.L.M."]},
+    {name:'Non-detail reading', items:["Treasure Island","Karna","Ulysses and the Cyclops"]}
+  ]},
+  {id:'kan', name:'Kannada — Second Language', code:'33K', note:'Lesson titles for 33K are not in the list yet. Use the YouTube search below, and check against the official 33K textbook.', parts:[]},
+  {id:'hin', name:'Hindi — Third Language', code:'61H', note:'12 of the 21 chapter titles are listed here. Use the YouTube search below for the other chapters.', parts:[
+    {name:'Chapters', items:["मातृभूमि","कश्मीरी सेब","गिल्लू","अभिनव मनुष्य","मेरा बचपन","बसंत की सच्चाई","तुलसी के दोहे","इंटरनेट क्रांति","दुनिया में पहला मकान","समय की पहचान","रोबोट","महिला की साहस गाथा"]}
+  ]},
+  {id:'mat', name:'Mathematics — English Medium', code:'81E', note:'Preliminary list; check against the official textbook.', parts:[
+    {name:'Part 1', items:["Real Numbers","Polynomials","Pair of Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progressions","Triangles","Coordinate Geometry","Proofs in Mathematics"]},
+    {name:'Part 2', items:["Introduction to Trigonometry","Some Applications of Trigonometry","Circles","Areas Related to Circles","Surface Areas and Volumes","Statistics","Probability","Mathematical Modelling"]}
+  ]},
+  {id:'sci', name:'Science — English Medium', code:'83E', note:'Preliminary list; check against the official textbook.', parts:[
+    {name:'Part 1', items:["Chemical Reactions and Equations","Acids, Bases and Salts","Life Processes","Control and Coordination","Electricity","Magnetic Effects of Electric Current"]},
+    {name:'Part 2', items:["Metals and Non-metals","Carbon and its Compounds","How do Organisms Reproduce?","Heredity","Light — Reflection and Refraction","The Human Eye and the Colourful World","Our Environment"]}
+  ]},
+  {id:'soc', name:'Social Science — English Medium', code:'85E', note:'Preliminary list; check against the official textbook.', parts:[
+    {name:'History', items:["The Advent of Europeans to India","The Extension of the British Rule","The Impact of the British Rule in India","Opposition to British Rule in Karnataka and Wodeyars of Mysore","Social and Religious Reform Movements","The First War of Indian Independence (1857)","The Freedom Struggle","India After Independence","World Wars and India's Role"]},
+    {name:'Political Science', items:["Public Administration — An Introduction","Challenges of India and their Remedies","India's Foreign Policy and Global Challenges","World Organisations"]},
+    {name:'Sociology', items:["Social Stratification","Work and Economic Life","Collective Behaviour and Protests","Social Challenges"]},
+    {name:'Geography', items:["India — Geographical Position and Physical Features","India — Seasons","India — Soils","India — Forest Resources","India — Water Resources","India — Land Use and Agriculture","India — Mineral and Power Resources","India — Transport and Communication","India — Major Industries","India — Natural Disasters"]},
+    {name:'Economics', items:["Economy and Government","Rural Development","Public Finance and Budget"]},
+    {name:'Business Studies', items:["Bank Transactions","Entrepreneurship","Consumer Education and Protection"]}
+  ]}
+];
+// Paste verified YouTube links here, keyed like 'mat-1' (subject id + chapter number).
+// Example: 'mat-1': { full: 'https://www.youtube.com/watch?v=XXXX', revision: 'https://www.youtube.com/watch?v=YYYY' }
+const VIDEO_LINKS = {};
+const ytSearch = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+function renderSSLC(det) {
+  det.hidden = false;
+  const sections = SYLLABUS.map((s, si) => {
+    let c = 0;
+    const parts = s.parts.map(p => {
+      const rows = p.items.map(t => {
+        c++;
+        const v = VIDEO_LINKS[s.id + '-' + c] || {};
+        const full = v.full || ytSearch(`Karnataka class 10 ${s.name} ${t} explanation Hindi`);
+        const rev = v.revision || ytSearch(`Karnataka class 10 ${s.name} ${t} revision Hindi`);
+        return `<div class="item"><div><strong>${c}. ${esc(t)}</strong><div class="muted">${v.full ? 'Verified video link' : 'YouTube search'}</div></div>
+          <div class="row"><a class="btn" href="${esc(full)}" target="_blank" rel="noopener">Explanation</a><a class="btn" href="${esc(rev)}" target="_blank" rel="noopener">Revision</a></div></div>`;
+      }).join('');
+      return p.items.length ? `<h3 style="margin-top:14px">${esc(p.name)}</h3>${rows}` : '';
+    }).join('');
+    return `<div class="card" style="--i:${si}"><h2>${esc(s.name)} <span class="tag evt">${esc(s.code)}</span></h2><p class="muted">${esc(s.note)}</p>${parts}<div class="row" style="margin-top:12px"><a class="btn" href="${esc(ytSearch('Karnataka class 10 ' + s.name + ' lessons'))}" target="_blank" rel="noopener">Search YouTube for ${esc(s.name)}</a></div></div>`;
+  }).join('');
+  det.innerHTML = `<p class="kicker">Karnataka SSLC · Academic year ${SSLC_YEAR} · English medium</p>
+    <h2>Subjects and chapters</h2>
+    <p class="muted">Chapter names come from your list. Check them against the official ${SSLC_YEAR} textbook before relying on them. Video buttons open YouTube results until verified links are added.</p>
+    <div style="margin-top:12px;display:grid;gap:16px">${sections}</div>
+    <p class="muted">Official board site: <a href="https://kseab.karnataka.gov.in" target="_blank" rel="noopener">kseab.karnataka.gov.in</a>. Please confirm this link.</p>`;
+  det.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('#learn').addEventListener('click', e => {
+  const t = e.target.closest('button[data-edu]');
+  if (!t || +t.dataset.edu !== 0) return;
+  e.stopImmediatePropagation();
+  renderSSLC($('#eduDetail'));
+}, true);
+$('#learn').addEventListener('click', e => {
+  const t = e.target.closest('button[data-edu]'); if (!t) return;
+  const det = $('#eduDetail'); det.hidden = false;
+  if (+t.dataset.edu === 0) {
+    det.innerHTML = `<p class="kicker">Karnataka SSLC</p><h2>Subjects</h2><p class="muted">Academic year to be confirmed against current KSEAB and Karnataka Textbook Society publications. Chapter lists are added only after verification.</p>
+      <div class="grid" style="margin-top:12px">${SSLC.map((s,i) => `<div class="card" style="--i:${i}"><h3>${esc(s)}</h3><p class="muted">Search YouTube for each chapter below.</p></div>`).join('')}</div>
+      <p class="muted">Official board site: <a href="https://kseab.karnataka.gov.in" target="_blank" rel="noopener">kseab.karnataka.gov.in</a>. Please confirm this link before relying on it.</p>`;
+  } else {
+    renderTopics(det, +t.dataset.edu);
+  }
+  det.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ================= HOME ================= */
+function renderHome() {
+  const part = partOfDay();
+  document.body.dataset.time = part;
+  $('#greet').textContent = PART[part][0];
+  $('#tip').textContent = PART[part][1];
+  renderBirthday(); renderTicker();
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(T0, i);
+    [...eventsOn(d), ...festOn(d)].forEach(e => h += `<div class="item"><span>${esc(e.title)}</span><span class="muted">${i===0 ? 'Today' : d.toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'})}</span></div>`);
+  }
+  $('#upcoming').innerHTML = h || '<p class="muted">Nothing in the next 7 days. Enjoy the space.</p>';
+  $('#recentFinds').innerHTML = FINDS().slice(-3).reverse().map(x => `<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`).join('') || '<p class="muted">Nothing saved yet. Save an article from Discover.</p>';
+}
+
+/* ================= DEVELOPER PREVIEW ================= */
+function setPreview(v) {
+  bdayOverride = v;
+  ['bpAuto','bpLocked','bpUnlocked'].forEach(id => $('#'+id).classList.remove('on'));
+  $(v === null ? '#bpAuto' : v ? '#bpUnlocked' : '#bpLocked').classList.add('on');
+  renderHome(); if (v === true) maybeBirthdayReveal(true); if (location.hash === '#surprises') renderSurprises();
+}
+$('footer').addEventListener('click', e => { const t = e.target.closest('button[data-bp]'); if (!t) return; setPreview(t.dataset.bp === 'auto' ? null : t.dataset.bp === 'unlocked'); if (t.dataset.bp === 'unlocked') maybeBirthdayReveal(true); });
+
+/* ================= SOUND (off until you turn it on) ================= */
+let soundOn = localStorage.getItem('zoodle.sound') === '1';
+let audioCtx = null;
+const ac = () => audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+function tone(freq, dur = 0.25, type = 'sine', vol = 0.07, when = 0) {
+  if (!soundOn) return;
+  const c = ac(), t0 = c.currentTime + when;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const SFX = {
+  click: () => tone(660, 0.08, 'triangle', 0.04),
+  pop: () => tone(900, 0.12, 'sine', 0.05),
+  ok: () => [523, 659, 784].forEach((f, i) => tone(f, 0.4, 'sine', 0.06, i * 0.08)),
+  chime: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.9, 'sine', 0.05, i * 0.12)),
+  celebrate: () => { for (let i = 0; i < 10; i++) tone(480 + Math.random() * 900, 0.35, 'triangle', 0.035, i * 0.08); }
+};
+const paintSound = () => {
+  $('#sndBtn').innerHTML = ic(soundOn ? 'volume' : 'mute');
+  $('#sndBtn').setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+};
+$('#sndBtn').onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('zoodle.sound', soundOn ? '1' : '0'); } catch {}
+  if (soundOn) { ac().resume(); SFX.ok(); toast('Sound on'); } else toast('Sound off');
+  paintSound();
+};
+paintSound();
+document.addEventListener('click', e => { if (soundOn && e.target.closest('button')) SFX.click(); }, true);
+
+/* ================= LIVE CLOCK (12-hour, Asia/Kolkata) ================= */
+const fmtT = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true});
+const fmtD = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Kolkata', weekday:'long', day:'numeric', month:'short', year:'numeric'});
+function tickClock() { const n = new Date(); $('#clkT').textContent = fmtT.format(n); $('#clkD').textContent = fmtD.format(n) + ' · IST'; }
+tickClock(); setInterval(tickClock, 1000);
+
+/* ================= ANIMATED BACKGROUND ================= */
+const fx = $('#fx'), fc = fx.getContext('2d');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pts = [];
+function sizeFx() {
+  fx.width = innerWidth; fx.height = innerHeight;
+  pts = Array.from({length: document.documentElement.classList.contains('lite') ? 0 : (innerWidth < 600 ? 18 : 30)}, () => ({x: Math.random()*fx.width, y: Math.random()*fx.height, r: 1.5 + Math.random()*3.5, v: .1 + Math.random()*.3, a: Math.random()*6.28}));
+}
+sizeFx(); addEventListener('resize', sizeFx);
+function drawFx() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  const rgb = document.documentElement.dataset.theme === 'dark' ? '255,226,122' : '217,157,36';
+  for (const p of pts) {
+    p.y -= p.v; p.a += .01; p.x += Math.sin(p.a) * .25;
+    if (p.y < -8) { p.y = fx.height + 8; p.x = Math.random() * fx.width; }
+    fc.globalAlpha = .25 + .3 * Math.abs(Math.sin(p.a * 1.7));
+    fc.fillStyle = `rgb(${rgb})`; fc.beginPath(); fc.arc(p.x, p.y, p.r, 0, 6.283); fc.fill();
+  }
+  fc.globalAlpha = 1;
+  requestAnimationFrame(drawFx);
+}
+if (!reduceMotion && !document.documentElement.classList.contains('lite')) drawFx();
+// Cards tilt gently toward the pointer (mouse and trackpad only)
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest('.tile');
+  if (!t || matchMedia('(hover: none)').matches) return;
+  const r = t.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  t.style.transform = `perspective(700px) rotateX(${-y*6}deg) rotateY(${x*8}deg) translateY(-3px)`;
+});
+document.addEventListener('pointerout', e => { const t = e.target.closest?.('.tile'); if (t && !t.contains(e.relatedTarget)) t.style.transform = ''; });
+
+/* ================= SURPRISE ME (Home) ================= */
+$('#surpriseMe').onclick = () => { SFX.celebrate(); confetti(); location.hash = 'discover'; setTimeout(randomArticle, 450); };
+
+/* ================= MUSIC: ambient tones and your own files ================= */
+let amb = null;
+function startAmbient() {
+  const c = ac(), master = c.createGain();
+  master.gain.value = 0; master.connect(c.destination);
+  master.gain.linearRampToValueAtTime(0.03, c.currentTime + 2);
+  const chords = [[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const oscs = chords[0].map(f => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(master); o.start(); return o; });
+  let i = 0;
+  const timer = setInterval(() => { i = (i + 1) % chords.length; oscs.forEach((o, k) => o.frequency.setTargetAtTime(chords[i][k], c.currentTime, 1.2)); }, 4000);
+  amb = {master, oscs, timer, c};
+}
+function stopAmbient() {
+  if (!amb) return;
+  clearInterval(amb.timer);
+  amb.master.gain.setTargetAtTime(0, amb.c.currentTime, .5);
+  const a = amb; setTimeout(() => a.oscs.forEach(o => o.stop()), 2000); amb = null;
+}
+$('#ambBtn').onclick = () => {
+  if (amb) { stopAmbient(); $('#ambBtn').textContent = 'Play ambient'; }
+  else { startAmbient(); $('#ambBtn').textContent = 'Stop ambient'; }
+};
+let queue = [];
+$('#filePick').onchange = e => {
+  [...e.target.files].forEach(f => queue.push({n: f.name, u: URL.createObjectURL(f)}));
+  $('#playlist').innerHTML = queue.map((q, i) => `<div class="item"><span>${esc(q.n)}</span><button data-play="${i}">Play</button></div>`).join('');
+};
+$('#playlist').addEventListener('click', e => {
+  const t = e.target.closest('[data-play]'); if (!t) return;
+  const p = $('#player'); p.src = queue[+t.dataset.play].u; p.play().catch(() => toast('Press play on the player to start.'));
+});
+
+/* ================= LIBRARY ================= */
+const STATUS = ['Want to watch', 'Watching', 'Finished'];
+let watch = load('zoodle.watch.v1', []);
+function renderLib() {
+  $('#libFinds').innerHTML = FINDS().slice().reverse().map(x => `<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`).join('') || '<p class="muted">Articles you save in Discover appear here.</p>';
+  renderWatch();
+}
+function renderWatch() {
+  $('#watchList').innerHTML = watch.map((w, i) => `<div class="item"><strong>${esc(w.t)}</strong><div class="row"><select data-wst="${i}" aria-label="Status">${STATUS.map(s => `<option${s === w.s ? ' selected' : ''}>${s}</option>`).join('')}</select><button data-wdel="${i}">Remove</button></div></div>`).join('') || '<p class="muted">Add a K-drama or film you want to watch.</p>';
+}
+$('#watchForm').onsubmit = e => {
+  e.preventDefault(); const t = $('#watchIn').value.trim(); if (!t) return;
+  watch.push({t, s: STATUS[0]}); save('zoodle.watch.v1', watch); $('#watchIn').value = ''; renderWatch(); SFX.pop();
+};
+$('#watchList').addEventListener('click', e => { const t = e.target.closest('[data-wdel]'); if (!t) return; watch.splice(+t.dataset.wdel, 1); save('zoodle.watch.v1', watch); renderWatch(); });
+$('#watchList').addEventListener('change', e => { const t = e.target.closest('[data-wst]'); if (!t) return; watch[+t.dataset.wst].s = t.value; save('zoodle.watch.v1', watch); });
+
+/* ================= ARCADE: memory match ================= */
+const MEM = ['star','heart','moon','sun','leaf','cloud'];
+let deck = [], openIdx = [], moves = 0, matched = 0, lockBoard = false;
+function memNew() {
+  deck = [...MEM, ...MEM].sort(() => Math.random() - .5).map(s => ({s, up: false, done: false}));
+  openIdx = []; moves = 0; matched = 0; lockBoard = false; memDraw();
+}
+function memDraw() {
+  $('#memGrid').innerHTML = deck.map((c, i) => `<button class="mc ${c.up || c.done ? 'up' : ''} ${c.done ? 'done' : ''}" data-mc="${i}" aria-label="Card ${i+1}">${c.up || c.done ? ic(c.s) : ''}</button>`).join('');
+  $('#memInfo').textContent = `Moves: ${moves} · Pairs found: ${matched} of 6`;
+}
+function memFlip(i) {
+  if (lockBoard || deck[i].up || deck[i].done) return;
+  deck[i].up = true; openIdx.push(i); SFX.pop(); memDraw();
+  if (openIdx.length === 2) {
+    moves++;
+    const [a, b] = openIdx;
+    if (deck[a].s === deck[b].s) {
+      deck[a].done = deck[b].done = true; matched++; openIdx = []; SFX.ok(); memDraw();
+      if (matched === 6) { toast(`Finished in ${moves} moves`); confetti(); SFX.celebrate(); }
+    } else {
+      lockBoard = true;
+      setTimeout(() => { deck[a].up = deck[b].up = false; openIdx = []; lockBoard = false; memDraw(); }, 800);
+    }
+  }
+}
+$('#memGrid').addEventListener('click', e => { const t = e.target.closest('[data-mc]'); if (t) memFlip(+t.dataset.mc); });
+$('#memNew').onclick = memNew;
+
+/* ================= INTERNET: space picture and weather ================= */
+async function loadApod() {
+  const el = $('#apod');
+  try {
+    const j = await (await fetch('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY')).json();
+    if (!j.title) throw new Error('no picture today');
+    if (j.media_type !== 'image') { el.innerHTML = `<p>${esc(j.title)}</p><a href="${esc(j.url)}" target="_blank" rel="noopener">Open today's NASA picture</a>`; return; }
+    el.innerHTML = `<img src="${esc(j.url)}" alt="${esc(j.title)}" loading="lazy" style="width:100%;border-radius:16px;margin-bottom:8px"><h3>${esc(j.title)}</h3><p class="muted">${esc((j.explanation || '').slice(0, 240))}…</p><a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">Source: NASA Astronomy Picture of the Day</a>`;
+  } catch { el.textContent = 'Could not load today\'s space picture. Check your connection.'; }
+}
+async function loadWeather() {
+  const el = $('#weather');
+  try {
+    const j = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.57&longitude=88.36&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Asia%2FKolkata')).json();
+    const c = j.current, u = j.current_units;
+    el.innerHTML = `<p class="kicker">Kolkata right now</p><div class="countdown">${Math.round(c.temperature_2m)}${u.temperature_2m}</div><p class="muted">Humidity ${c.relative_humidity_2m}${u.relative_humidity_2m} · Wind ${c.wind_speed_10m} ${u.wind_speed_10m}</p>`;
+  } catch { el.textContent = 'Could not load the weather. Check your connection.'; }
+}
+
+/* ================= UPCOMING TICKER ================= */
+function renderTicker() {
+  const to = addDays(T0, 90);
+  const fests = [...festivalsForYear(T0.getFullYear()), ...festivalsForYear(T0.getFullYear() + 1)]
+    .filter(f => parseIso(f.date) >= T0 && parseIso(f.date) <= to && fGroups.has(f.group))
+    .map(f => ({title: f.title, date: f.date, kind: GROUPS[f.group]?.n || 'Festival'}));
+  const evs = [];
+  for (let d = new Date(T0); d <= to; d = addDays(d, 1)) eventsOn(d).forEach(e => evs.push({title: e.title, date: iso(d), kind: 'Your event'}));
+  const items = [...fests, ...evs].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
+  const one = items.length ? items.map(i => `<span class="tkItem">${esc(i.title)} · ${esc(parseIso(i.date).toLocaleDateString(undefined, {day:'numeric', month:'short'}))}<em>${esc(i.kind)}</em></span>`).join('') : '<span class="tkItem">No festivals or events in the next 90 days.</span>';
+  $('#tkTrack').innerHTML = one + one;
+}
+
+/* ================= FULL ARTICLE READER (Wikipedia text and photos) ================= */
+async function openArticle(title) {
+  location.hash = 'reader';
+  const body = $('#readBody');
+  body.innerHTML = '<p class="muted">Loading the full article…</p>';
+  window.scrollTo(0, 0);
+  try {
+    const slug = encodeURIComponent(title.replace(/ /g, '_'));
+    const [sum, html] = await Promise.all([
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`).then(r => { if (!r.ok) throw new Error('summary'); return r.json(); }),
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/mobile-html/${slug}`).then(r => { if (!r.ok) throw new Error('html'); return r.text(); })
+    ]);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,link,meta,iframe,object,embed,form,input,button,.mw-editsection,.navbox,.hatnote,.reflist,.reference,.mw-references-wrap,.mw-empty-elt,.sistersitebox').forEach(n => n.remove());
+    doc.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (/^on/i.test(a.name) || /^javascript:/i.test(a.value.trim())) el.removeAttribute(a.name); }));
+    doc.querySelectorAll('img').forEach(img => { img.loading = 'lazy'; img.removeAttribute('srcset'); const s = img.getAttribute('src') || ''; if (s.startsWith('//')) img.setAttribute('src', 'https:' + s); });
+    doc.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href') || ''; if (h.startsWith('./')) a.setAttribute('href', 'https://en.wikipedia.org/wiki/' + h.slice(2)); else if (h.startsWith('//')) a.setAttribute('href', 'https:' + h); a.target = '_blank'; a.rel = 'noopener'; });
+    const pic = sum.originalimage?.source || sum.thumbnail?.source;
+    const page = sum.content_urls?.desktop?.page || ('https://en.wikipedia.org/wiki/' + slug);
+    body.innerHTML = `<h2>${esc(sum.title)}</h2>${pic ? `<img class="readImg" src="${esc(pic)}" alt="${esc(sum.title)}" loading="lazy">` : ''}<p class="muted">${esc(sum.description || '')}</p><div class="article">${doc.body.innerHTML}</div><p class="muted">Text and images from Wikipedia, under CC BY-SA unless an image says otherwise. <a href="${esc(page)}" target="_blank" rel="noopener">Open on Wikipedia</a></p>`;
+    $('#readSave').onclick = () => saveFind(sum.title, page);
+  } catch {
+    body.innerHTML = '<p class="muted">Could not load this article. Check your connection and try again.</p>';
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-read]');
+  if (!t) return;
+  e.preventDefault();
+  openArticle(t.dataset.read);
+});
+
+/* ================= LEARN TOPICS (YouTube search for every topic) ================= */
+const LEARN_TOPICS = {
+  1: ['Study tips for school students', 'Time table and planning for students', 'Subject revision for Classes 9 and 10'],
+  2: ['English grammar tenses', 'English vocabulary builder', 'Kannada language basics', 'Hindi grammar basics', 'Reading comprehension practice'],
+  3: ['Arithmetic basics', 'Algebra basics', 'Geometry basics', 'Trigonometry basics', 'Statistics basics', 'Everyday maths'],
+  4: ['Physics basics for students', 'Chemistry basics for students', 'Biology basics for students', 'Scientific method'],
+  5: ['History of India for students', 'Geography basics', 'Civics for students', 'Economics basics'],
+  6: ['General aptitude practice', 'Logical reasoning practice', 'General awareness for exams'],
+  7: ['Personal finance basics', 'Digital literacy basics', 'Internet safety for students', 'Communication skills', 'Media literacy'],
+  8: ['Note taking methods', 'Revision techniques', 'Time management for students', 'Memory techniques', 'Exam preparation tips'],
+  9: ['World geography basics', 'World history basics', 'Science discoveries', 'Current affairs']
+};
+function renderTopics(det, idx) {
+  const title = EDU[idx][0];
+  const items = (LEARN_TOPICS[idx] || []).map(t => `<div class="item"><strong>${esc(t)}</strong><div class="row"><a class="btn" href="${esc(ytSearch(t + ' explanation'))}" target="_blank" rel="noopener">Explanation</a><a class="btn" href="${esc(ytSearch(t + ' revision'))}" target="_blank" rel="noopener">Revision</a></div></div>`).join('');
+  det.hidden = false;
+  det.innerHTML = `<p class="kicker">${esc(title)}</p><h2>Topics</h2><p class="muted">Each topic opens YouTube search results for explanation and revision videos.</p><div style="margin-top:8px">${items}</div><div class="row" style="margin-top:12px"><a class="btn" href="${esc(ytSearch(title + ' for students'))}" target="_blank" rel="noopener">Search all ${esc(title)} on YouTube</a></div>`;
+  det.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ================= BIRTHDAY LETTER (opens by itself once, on 11 February) ================= */
+function showBirthdayLetter(force) {
+  const key = 'zoodle.bdayLetter.' + T0.getFullYear();
+  if (!force && (localStorage.getItem(key) || !birthdayUnlocked())) return;
+  const l = LETTERS.find(x => x.on) || LETTERS[0];
+  if (!l) return;
+  try { localStorage.setItem(key, '1'); } catch {}
+  $('#bdayTitle').textContent = l.title;
+  $('#bdayText').innerHTML = `<p style="white-space:pre-wrap">${esc(l.text)}</p>`;
+  $('#bdayOver').hidden = false;
+  confetti(); SFX.celebrate();
+  setTimeout(() => $('#bdayGo').focus(), 60);
+}
+$('#bdayClose').onclick = () => { $('#bdayOver').hidden = true; };
+$('#bdayGo').onclick = () => { $('#bdayOver').hidden = true; location.hash = 'surprises'; };
+
+/* ================= BIRTHDAY LETTER REVEAL (opens once on 11 February, after the password) ================= */
+// Edit these words yourself. The defaults are neutral and do not claim to be a personal letter.
+const BIRTHDAY_REVEAL = { title: 'Happy Birthday, Hamida', text: 'Today is your day.' };
+function maybeBirthdayReveal(force) {
+  if (force !== true) {
+    if (!birthdayUnlocked() || !lock.classList.contains('out')) return;
+    const key = 'zoodle.bdayReveal.' + T0.getFullYear();
+    if (localStorage.getItem(key)) return;
+    try { localStorage.setItem(key, '1'); } catch {}
+  }
+  
+  $('#bdayOvTitle').textContent = BIRTHDAY_REVEAL.title;
+  const w = wishes.length ? wishes[Math.floor(Math.random() * wishes.length)].t : '';
+  $('#bdayOvBody').innerHTML = `<p style="white-space:pre-wrap">${esc(BIRTHDAY_REVEAL.text)}</p>${w ? `<p class="muted">From your wish jar: ${esc(w)}</p>` : ''}`;
+  $('#bdayOv').hidden = false;
+  confetti(); SFX.chime();
+}
+$('#bdayOvClose').onclick = () => { $('#bdayOv').hidden = true; };
+$('#bdayOvOpen').onclick = () => { $('#bdayOv').hidden = true; location.hash = 'surprises'; };
+
+/* ================= INIT ================= */
+$('#lockNow').onclick = () => $('#lockBtn').click();
+setTimeout(maybeBirthdayReveal, 1200);
+
+setPreview(null);
+route();
+setInterval(() => {
+  const now = todayKolkata();
+  if (now.getTime() !== T0.getTime()) { const wasSel = sel.getTime() === T0.getTime(); T0 = now; if (wasSel) sel = T0; }
+  renderHome();
+  if (location.hash === '#calendar') renderCalendar();
+  if (location.hash === '#surprises') renderSurprises();
+  if (lock.classList.contains('out')) maybeBirthdayReveal();
+}, 60000);
+</script>
+</body>
+</html>
